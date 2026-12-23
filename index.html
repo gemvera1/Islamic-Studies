@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Islamic Studies · Islamiyat Explorer</title>
+<meta name="description" content="Islamic Studies: an interactive Islamiyat study adventure — lessons, Arabic with meanings, games, quizzes, stars and badges.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" type="image/png" sizes="192x192" href="img/brand/app-icon-192.png"><link rel="apple-touch-icon" href="img/brand/apple-touch-icon-180.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#124a4c">
+<script>(function(){try{var t=localStorage.getItem("noorquest_theme");if(!t)t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dusk":"light";if(t!=="light")document.documentElement.setAttribute("data-theme",t);var st=JSON.parse(localStorage.getItem("noorquest.v2")||"{}");var f=[18,20,22,25,28,32][st.fs==null?2:st.fs]||22;document.documentElement.style.setProperty("--fs",f+"px");}catch(e){}try{var a=JSON.parse(localStorage.getItem("noorquest.v2")||"{}").accent;if(a)window.__accent=a;}catch(e){}})();</script>
+</head>
+<body>
+<a href="#app" class="skip">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <button id="brand" class="brand" type="button"><span class="logo"><img src="img/brand/logo-mark.webp" alt="" width="36" height="36"></span><span><b>Islamic Studies</b><small>Islamiyat Explorer</small></span></button>
+    <div class="stats-bar">
+      <div class="pillbox"><span id="lvl" class="lv">L1</span><div class="xpcol"><div class="xpline"><span id="lvlTitle">Seeker</span><span id="xpTxt">0 XP</span></div><div class="xpbar"><i id="xpBar"></i></div></div></div>
+      <button id="badgePill" class="pillbtn" type="button" title="Badges">🏆 <span id="badgeCnt">0</span></button>
+      <button id="gemPill" class="pillbtn" type="button" title="Gems and gifts"><img class="ico" src="img/rewards/gem.webp" alt="" width="20" height="20"> <span id="gemCnt">0</span></button>
+      <button id="streakPill" class="pillbtn" type="button" title="Daily streak"><img class="flame" src="img/ui/flame.webp" alt="Streak" width="26" height="26"> <span id="streak">1</span></button>
+      <div class="menuwrap"><button id="themeBtn" class="iconbtn" type="button" aria-label="Change colour theme" aria-haspopup="true" aria-expanded="false" title="Colour theme">🎨</button><div id="themeMenu" class="menu hidden" role="menu"></div></div>
+      <button id="fsDown" class="iconbtn fsbtn" type="button" aria-label="Smaller text" title="Smaller text">A−</button><button id="fsUp" class="iconbtn fsbtn" type="button" aria-label="Bigger text" title="Bigger text">A+</button>
+      <button id="soundBtn" class="iconbtn" type="button" aria-label="Toggle sound" title="Sound"><span id="soundIcon">🔊</span></button>
+    </div>
+  </div>
+  <nav id="tabs" class="tabs" aria-label="Main menu"></nav><div id="sheet" class="sheet" role="menu" hidden></div>
+<nav class="wrap nav oldnav" hidden><a href="#/">🏠 Home</a><a href="#/journey">🧭 Journey</a><a href="#/garden">🌿 Garden</a><a href="#/character">🌳 Character</a><a href="#/ideas">💡 Big Ideas</a><a href="#/heroes">🦸 Heroes</a><a href="#/city">🏙️ Noor City</a><a href="#/rewards">🎁 Gifts</a><a href="#/surahs">🎧 Surahs</a><a href="#/watch">🎬 Watch</a><a href="#/visuals">🖼️ Picture Lab</a><a href="#/lab">🎮 Game Lab</a><a href="#/glossary">📖 Glossary</a><a href="#/me">🏆 My Noor</a><a href="#/parent">👪 Parent</a></nav>
+</header>
+<div id="banner" class="banner" aria-live="polite"></div>
+<main id="app" class="wrap"></main>
+<div id="buddy" aria-live="polite"><div id="buddyBubble" class="bubble"></div><div class="lantern" aria-hidden="true"><img id="buddyImg" src="img/mascot/happy.webp" alt="" width="72" height="72"></div></div>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/qbank.js"></script>
+<script src="js/widgets.js"></script>
+<script src="js/games2.js"></script>
+<script src="js/surahs.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/ideas1.js"></script><script src="js/ideas2.js"></script><script src="js/ideas3.js"></script>
+<script src="js/heroes1.js"></script><script src="js/heroes2.js"></script>
+<script src="js/quest.js"></script>
+<script src="js/media.js"></script>
+<script src="js/visuals.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/app.js"></script>
+<script src="js/wellbeing.js"></script>
+<script src="js/pictorial.js"></script>
+<script src="js/art.js"></script>
+<script src="js/parent.js"></script>
+<script src="js/herostories.js"></script>
+<script src="js/puzzle.js"></script>
+<script src="js/lb.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/gallery.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/immersive.js"></script>
+<script src="js/blocks.js"></script>
+<script src="js/gold.js"></script>
+<script src="js/home.js"></script>
+<script src="js/start.js"></script>
+<script src="js/tidy.js"></script><script src="js/landing.js"></script>
+<script src="js/phonefix.js"></script>
+</body>
+</html>

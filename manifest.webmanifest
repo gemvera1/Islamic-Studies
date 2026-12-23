@@ -1,0 +1,26 @@
+{
+ "name": "Islamic Studies \u00b7 Islamiyat Explorer",
+ "short_name": "Islamic Studies",
+ "start_url": "./index.html",
+ "display": "standalone",
+ "background_color": "#124a4c",
+ "theme_color": "#124a4c",
+ "icons": [
+  {
+   "src": "img/brand/app-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "img/brand/app-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "img/brand/app-icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

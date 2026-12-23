@@ -1,0 +1,6 @@
+/* One banner per page, chosen by hand. */
+(() => {
+const H={"aqeedah": "story2/aqeedah-0", "tawheed": 100, "risalah": 82, "shahadah": 64, "shukr": 109, "salah": 86, "taharah": "story2/taharah-4", "adhan": 47, "qiblah": 40, "sidq": 68, "hilm": 58, "gheebat": 101, "salam": 69, "walidayn": 110, "silah": 56, "brotherhood": 97, "ilm": 108, "tawakkul": 70, "qurbani": 44, "journey": 115, "character": 53, "lab": 24, "watch": 89, "parent": 110, "glossary": 18, "lesson": 74, "visuals": 100, "me": 46, "ideas": 65, "garden": 60, "surahs": 94},alias={ch:'lesson'};
+function add(){const app=document.getElementById('app');if(!app||app.querySelector('.hero-pic'))return;const h=(location.hash||'#/').slice(2).split('/'),i=H[h[0]==='idea'?h[1]:(alias[h[0]]||h[0])];if(i!==undefined)app.insertAdjacentHTML('afterbegin',`<div class="hero-pic${[100,24,18,65,60,94,82,64,109,68,58,47,40,115,46].includes(i)?' scenic':''}${i===46?' low':''}${i===53?' paper':''}"><img class="hp-bg" src="img/${typeof i==='number'?'extra/'+i:i}.webp" alt=""><img class="hp-fg" src="img/${typeof i==='number'?'extra/'+i:i}.webp" alt=""></div>`);}
+new MutationObserver(add).observe(document.getElementById('app'),{childList:true});add();
+})();
