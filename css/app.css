@@ -702,3 +702,6 @@ a .arname,button .arname{white-space:nowrap;font-size:1.5rem;line-height:2}
   #app :has(> .stage) > :not(.stage){display:none}
 }
 @media (max-width:700px){#app .vids a,#app .vids button{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}}
+
+/* Arabic always in an Arabic (Naskh) face, never the Urdu Nastaliq one */
+body [lang=ar],body .ar,body .arb,body .st-ar,body .arname,body .ar2{font-family:'Amiri','Noto Naskh Arabic','Scheherazade New',serif!important;line-height:2.1!important;letter-spacing:0!important}

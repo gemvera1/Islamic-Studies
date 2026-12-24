@@ -82,7 +82,7 @@ function mountLightning(el, o = {}) {
     };
     const draw = () => {
       const q = pool[i % pool.length], opts = q.o.length > 3 ? shuf(q.o).slice(0, 4) : q.o; if (!opts.includes(q.a)) opts[0] = q.a;
-      const text = q.kind === 'fill' ? esc(q.q).replace('___', '＿＿＿') : esc(q.q);
+      const text = q.kind === 'fill' ? (window.urFill && urFill(q.q, '＿＿＿')) || esc(q.q).replace('___', '＿＿＿') : esc(q.q);
       el.innerHTML = `<div class="card"><div class="qhead"><span class="pill">✔ ${ok}</span><span class="pill big" id="tm">⏱ ${t}s</span></div><div class="progress"><i id="tb" style="width:${t / 60 * 100}%"></i></div>
       <h2 class="qtext" dir="auto">${text}</h2><div class="opts">${shuf(opts).map((x, k) => `<button class="opt" dir="auto" data-ok="${x === q.a ? 1 : 0}"><kbd>${k + 1}</kbd>${esc(x)}</button>`).join('')}</div></div>`;
       $$('.opt', el).forEach(b => b.onclick = () => {

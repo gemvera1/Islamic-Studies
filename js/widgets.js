@@ -17,7 +17,7 @@ function mountQuiz(el, qs, o = {}) {
   const draw = () => {
     if (i >= qs.length) return finish();
     const q = qs[i];
-    const text = q.kind === 'fill' ? esc(q.q).replace('___', '<span class="gap" id="gap">&nbsp;?&nbsp;</span>') : esc(q.q);
+    const text = q.kind === 'fill' ? (window.urFill && urFill(q.q, '<span class="gap" id="gap">&nbsp;?&nbsp;</span>')) || esc(q.q).replace('___', '<span class="gap" id="gap">&nbsp;?&nbsp;</span>') : esc(q.q);
     el.innerHTML = `<div class="card quiz"><div class="qhead"><span class="muted">${o.label || 'Question'} ${i + 1} / ${qs.length}</span><span class="pill">✔ ${ok}</span></div>
       <div class="progress"><i style="width:${i / qs.length * 100}%"></i></div>
       <h2 class="qtext" dir="auto">${text}</h2>
