@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade 3 Math Explorer</title>
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header><h1>Grade 3 Math Explorer</h1>
+  <p class="stats">⭐ <b id="stars">0</b> stars &nbsp; 🔥 <b id="streak">0</b> streak &nbsp; ✅ <b id="solved">0</b> solved</p>
+</header>
+<main id="menu"></main>
+<main id="practice" class="sheet" hidden>
+  <div class="row between"><button data-act="home">Back to chapters</button><strong id="badge"></strong></div>
+  <label id="count" for="bar"></label><progress id="bar" max="10" value="0"></progress>
+  <section id="quiz">
+    <div id="question"></div>
+    <div id="controls" class="row"></div>
+    <div class="row">
+      <button id="check" class="primary" data-act="check">Check answer</button>
+      <button id="hint" data-act="hint">Hint</button>
+      <button id="next" class="primary" data-act="next" hidden></button>
+    </div>
+    <p id="feedback" role="status"></p>
+    <div class="row between"><strong>Writing pad</strong><span><button data-pad="pen">Pen</button> <button data-pad="eraser">Eraser</button> <button data-pad="clear">Clear</button></span></div>
+    <canvas id="pad"></canvas>
+  </section>
+  <section id="win" hidden><h2>🏆 You win!</h2><p id="summary"></p>
+    <div class="row"><button class="primary" data-act="again">Play 10 more</button><button data-act="home">Back to chapters</button></div>
+  </section>
+</main>
+<!-- The standalone math app also runs without the Mission Control bridge. -->
+<script src="js/questions.js"></script>
+<script src="js/pad.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -64,12 +64,19 @@ input{background:var(--field,var(--card));color:var(--ink);border-color:var(--li
   .theme-control{margin-inline-start:0}
   .mascot-control{margin-inline-start:0}
 }
+@media(min-width:701px){.worlds{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.brand-group{display:flex;position:relative;align-items:center;gap:8px}
+#mascot-tap{width:44px;height:44px;padding:3px;background:var(--accent-soft);border-color:var(--line)}
+#mascot-tap img{object-fit:contain;width:36px;height:36px}
+#mascot-message{position:absolute;z-index:3;top:calc(100% + 5px);left:0;width:max-content;max-width:min(74vw,275px);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:7px 10px;box-shadow:var(--shadow)}
+@keyframes mascot-hop{0%,100%{transform:translateY(0)}42%{transform:translateY(-5px) rotate(-5deg)}}
+@media(prefers-reduced-motion:no-preference){.mascot-hop{animation:mascot-hop .36s ease}}
 </style>
 </head>
 <body>
 <header id="top-bar">
   <div class="header-inner">
-    <a id="brand" class="brand" href="mission-control-v2.html"><span aria-hidden="true"><img id="selected-mascot" src="img/brand/logo-mark.webp" alt="" width="28" height="28"></span> Mission Control</a>
+    <div class="brand-group"><button id="mascot-tap" type="button" aria-label="Talk to your mascot"><img id="selected-mascot" src="islamic-studies/img/mascot/happy.webp" alt="" width="36" height="36"></button><a id="brand" class="brand" href="mission-control-v2.html">Mission Control</a><span id="mascot-message" role="status" hidden></span></div>
     <nav id="subject-nav" aria-label="Learning areas" hidden>
       <button id="home" type="button">Home</button>
     </nav>
@@ -99,6 +106,7 @@ input{background:var(--field,var(--card));color:var(--ink);border-color:var(--li
   <div class="worlds" aria-label="Current learning sites">
     <a class="world" href="https://gemvera1.github.io/Islamic-Studies/"><span class="world-heading"><span class="icon" aria-hidden="true">📖</span><strong>Islamic Studies</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
     <a class="world" href="https://gemvera1.github.io/Urdu/"><span class="world-heading"><span class="icon" aria-hidden="true">🌱</span><strong>Urdu</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
+    <a class="world" href="math-explorer/"><span class="world-heading"><span class="icon" aria-hidden="true">➕</span><strong>Math Explorer</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
     <a class="world" href="https://gemvera1.github.io/wonderlab/"><span class="world-heading"><span class="icon" aria-hidden="true">🔬</span><strong>WonderLab</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
   </div>
 </section>
@@ -193,6 +201,23 @@ html[data-mission-theme] body[data-mission-subject="urdu"] :is(.shelf .row,.ch-c
 html[data-mission-theme] body[data-mission-subject="urdu"] :is(.shelf progress,progress){
   accent-color:rgb(var(--acc));
 }
+html[data-mission-theme] body[data-mission-subject="math"]{
+  background:var(--page);color:var(--ink);
+}
+html[data-mission-theme] body[data-mission-subject="math"] :is(.card,.sheet,button,input){
+  background:var(--card);color:var(--ink);border-color:var(--line);
+}
+html[data-mission-theme] body[data-mission-subject="math"] :is(button.primary,button.on){
+  color:white;background:var(--mission-fill);
+}
+html[data-mission-theme] body[data-mission-subject="math"] button:not(.primary):hover{
+  background:var(--soft);
+}
+html[data-mission-theme] body[data-mission-subject="math"] .card{
+  border-top-color:var(--mission-accent);box-shadow:none;
+}
+html[data-mission-theme] body[data-mission-subject="math"] .good{color:var(--mission-accent)}
+html[data-mission-theme] body[data-mission-subject="math"] .bad{color:var(--mission-warn)}
 html[data-mission-theme] body[data-mission-subject="science"]{
   background:var(--page);color:var(--ink);
 }
@@ -251,12 +276,12 @@ function bindTheme(frame) {
         root.dataset.theme = choice;
         if (p.dark) root.dataset.mode = "dark";
         else delete root.dataset.mode;
-        if (id === "science") {
+        if (id === "science" || id === "math") {
           root.dataset.theme = choice;
           tokens(root,{
             page:p.page,card:p.card,soft:p.soft,soft2:p.raised,soft3:p.line,line:p.line,
             ink:p.ink,ink2:p.muted,ink3:p.muted,"mission-accent":p.accent,
-            "mission-fill":p.fill,"mission-deep":p.dark?"#0b4736":p.fill,"mission-wash":p.wash
+            "mission-fill":p.fill,"mission-warn":p.dark?"#ffb8a8":"#a12824","mission-deep":p.dark?"#0b4736":p.fill,"mission-wash":p.wash
           });
         }
         if (id === "islamic") {
@@ -306,10 +331,7 @@ const mascotStyles = `
 html[data-mission-mascot] #buddyImg,
 html[data-mission-mascot] img[src*="img/mascot/"],
 html[data-mission-mascot] .buddy img,
-html[data-mission-mascot] .hero-buddy {
-  content:var(--mission-mascot);
-  object-fit:contain;
-}
+html[data-mission-mascot] .hero-buddy {content:var(--mission-mascot);object-fit:contain}
 html[data-mission-mascot] #sparky>svg{display:none}
 html[data-mission-mascot] #sparky::before{
   content:"";width:72px;height:72px;flex:none;
@@ -318,39 +340,96 @@ html[data-mission-mascot] #sparky::before{
   animation:floaty 2.6s ease-in-out infinite;
 }
 `;
+const poses = ["happy","reading","thinking","proud","party","wow","calm","sleepy"];
+const gestures = [
+  ["reading","Let’s read the next question together."],
+  ["thinking","Take your time. What could you try?"],
+  ["proud","Show me something you figured out!"],
+  ["party","A little celebration for showing up!"]
+];
+function moodOf(image) {
+  const name = image?.getAttribute("src")?.split("/").pop()?.split(".")[0];
+  if (poses.includes(name)) return name;
+  return ({strong:"proud",pro:"proud",master:"party",legend:"party",jump:"party",dance:"party",
+    hiding:"thinking",puzzled:"thinking",nervous:"thinking",sad:"thinking",forgive:"calm"})[name];
+}
 function bindMascot(frame, assets) {
   const selector = document.getElementById("mission-mascot");
   const image = document.getElementById("selected-mascot");
+  const talk = document.getElementById("mascot-tap");
+  const bubble = document.getElementById("mascot-message");
   const key = "mission-control.mascot";
+  let observer;
+  let currentDoc;
+  let turn = 0;
+  let timer;
+  let mood = "happy";
   let selected = "red";
   try {
     const previous = localStorage.getItem(key);
     if (Object.hasOwn(assets,previous)) selected = previous;
   } catch {}
   selector.value = selected;
-  function applyToSubject() {
+  function art(pose) {
+    return new URL(assets[selector.value].replace(/happy\.webp$/,pose+".webp"),location.href).href;
+  }
+  function pose(next, message = "") {
+    mood = poses.includes(next) ? next : "happy";
+    image.src = art(mood);
+    image.onerror = () => {
+      image.onerror = null;
+      image.src = art("happy");
+    };
+    if (currentDoc?.documentElement) {
+      currentDoc.documentElement.dataset.missionMascot = selector.value;
+      currentDoc.documentElement.style.setProperty("--mission-mascot","url("+JSON.stringify(art(mood))+")");
+    }
+    if (!message) return;
+    bubble.textContent = message;
+    bubble.hidden = false;
+    image.classList.remove("mascot-hop");
+    requestAnimationFrame(() => image.classList.add("mascot-hop"));
+    clearTimeout(timer);
+    timer = setTimeout(() => {bubble.hidden = true;},3200);
+  }
+  function connect() {
+    observer?.disconnect();
+    currentDoc = null;
     try {
       const doc = frame.contentDocument;
       if (!doc?.body || !doc.querySelector("header")) return;
-      const root = doc.documentElement;
-      root.dataset.missionMascot = selector.value;
-      root.style.setProperty("--mission-mascot", "url(" + JSON.stringify(new URL(assets[selector.value],location.href).href) + ")");
+      currentDoc = doc;
       if (!doc.getElementById("mission-mascot-adapter")) {
         const style = doc.createElement("style");
         style.id = "mission-mascot-adapter";
         style.textContent = mascotStyles;
         doc.head.append(style);
       }
+      doc.addEventListener("mission:mascot",event => pose(event.detail));
+      observer = new MutationObserver(records => {
+        for (const record of records) {
+          const node = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+          if (node?.matches("#buddyImg,.buddy img,.hero-buddy") && record.attributeName === "src") {
+            const reaction = moodOf(node);
+            if (reaction) pose(reaction);
+          }
+          if (node?.closest("#sparkyBubble")) {
+            const response = node.textContent || "";
+            if (response.trim()) pose(/correct|great|nice|well done|brilliant|discovered|awesome|good job/i.test(response) ? "proud" : "thinking");
+          }
+        }
+      });
+      observer.observe(doc.body,{subtree:true,attributes:true,attributeFilter:["src"],characterData:true,childList:true});
+      pose("happy");
     } catch {}
   }
-  function apply() {
-    image.src = assets[selector.value];
+  selector.addEventListener("change",() => {
     try { localStorage.setItem(key,selector.value); } catch {}
-    applyToSubject();
-  }
-  selector.addEventListener("change",apply);
-  frame.addEventListener("load",applyToSubject);
-  apply();
+    pose("happy");
+  });
+  talk.addEventListener("click",() => pose(...gestures[turn++ % gestures.length]));
+  frame.addEventListener("load",connect);
+  pose("happy");
 }
 
 function googleError(error) {
@@ -539,6 +618,7 @@ function showSession(user) {
   startPreview([
     {id:"islamic",name:"Islamic Studies",url:"https://gemvera1.github.io/Islamic-Studies/"},
     {id:"urdu",name:"Urdu",url:"https://gemvera1.github.io/Urdu/"},
+    {id:"math",name:"Math Explorer",url:"https://gemvera1.github.io/Islamic-Studies/math-explorer/"},
     {id:"science",name:"WonderLab",url:"https://gemvera1.github.io/wonderlab/"}
   ]);
   window.missionShell.googleSession = () => sessionUid;
@@ -558,5 +638,4 @@ try {
 </script>
 </body>
 </html>
-
 
