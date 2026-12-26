@@ -3,7 +3,7 @@ const KEY = 'noorquest.v2';
 const DEF = { xp: 0, earned: {}, prog: {}, stars: {}, streak: 0, last: '', sound: true, fs: 2, accent: '', autoread: false, voice: '', qari: '', myvids: [], gems: 0, shards: {}, ideas: {}, hdone: {}, dq: {}, gift: '', chests: 0, name: '', deeds: {}, pray: {}, home: {}, badges: [], best: {} };
 let S;
 try { S = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { S = { ...DEF }; }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { window.recordMissionProgress?.('islamic', KEY, S); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
