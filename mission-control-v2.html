@@ -56,12 +56,20 @@ body:has(#lesson:not([hidden])) #status:not(:empty){margin:0;padding:4px 20px;ba
 .theme-control select{min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:6px;font:inherit}
 input{background:var(--field,var(--card));color:var(--ink);border-color:var(--line)}
 @media(max-width:700px){nav{order:3;width:100%;gap:0}nav button{font-size:.88rem}}
+.mascot-control{margin-inline-start:0}
+.brand span:has(img){width:38px;height:38px}
+.brand span img{width:33px;height:33px}
+@media(max-width:700px){
+  .header-inner{gap:4px 10px;justify-content:flex-start}
+  .theme-control{margin-inline-start:0}
+  .mascot-control{margin-inline-start:0}
+}
 </style>
 </head>
 <body>
 <header id="top-bar">
   <div class="header-inner">
-    <a id="brand" class="brand" href="mission-control-v2.html"><span aria-hidden="true"><img src="img/brand/logo-mark.webp" alt="" width="28" height="28"></span> Mission Control</a>
+    <a id="brand" class="brand" href="mission-control-v2.html"><span aria-hidden="true"><img id="selected-mascot" src="img/brand/logo-mark.webp" alt="" width="28" height="28"></span> Mission Control</a>
     <nav id="subject-nav" aria-label="Learning areas" hidden>
       <button id="home" type="button">Home</button>
     </nav>
@@ -75,12 +83,18 @@ input{background:var(--field,var(--card));color:var(--ink);border-color:var(--li
         <option value="midnight">Midnight</option>
       </select>
     </label>
+    <label class="theme-control mascot-control" for="mission-mascot">Mascot
+      <select id="mission-mascot">
+        <option value="red">Red lantern</option>
+        <option value="green">Green plant</option>
+      </select>
+    </label>
     <button id="logout" type="button" hidden>Sign out</button>
   </div>
 </header>
 <main>
 <p id="status" class="muted" role="status"></p>
-<section id="setup">
+<section id="setup" hidden>
   <div class="hero"><h1>What shall we learn, Hamdaan?</h1><p>Choose a subject to get started.</p></div>
   <div class="worlds" aria-label="Current learning sites">
     <a class="world" href="https://gemvera1.github.io/Islamic-Studies/"><span class="world-heading"><span class="icon" aria-hidden="true">📖</span><strong>Islamic Studies</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
@@ -88,11 +102,10 @@ input{background:var(--field,var(--card));color:var(--ink);border-color:var(--li
     <a class="world" href="https://gemvera1.github.io/wonderlab/"><span class="world-heading"><span class="icon" aria-hidden="true">🔬</span><strong>WonderLab</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
   </div>
 </section>
-<form id="login" class="panel" hidden>
-  <h1>Sign in</h1>
-  <label>Email<input name="email" type="email" autocomplete="username" required></label>
-  <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
-  <button type="submit">Sign in</button>
+<form id="login" class="panel">
+<h1>Sign in to Mission Control</h1>
+  <button type="submit" disabled>Continue with Google</button>
+  <p id="login-status" class="muted" role="status">Connecting to Google…</p><noscript>Enable JavaScript and reload to sign in.</noscript>
 </form>
 <section id="dashboard" hidden>
   <div class="hero">
@@ -111,7 +124,9 @@ input{background:var(--field,var(--card));color:var(--ink);border-color:var(--li
   <iframe id="subject-frame" title="Learning area" allow="autoplay; fullscreen"></iframe>
 </section>
 </main>
-<script>
+<script>window.WG = {};</script>
+<script src="/Urdu/js/firebase-config.js"></script>
+<script type="module">
 function bindNavigation(subjects, onOpen, onHome) {
   const nav = document.getElementById("subject-nav");
   const bar = document.getElementById("top-bar");
@@ -287,6 +302,115 @@ function bindTheme(frame) {
 
 
 
+const mascotStyles = `
+html[data-mission-mascot] #buddyImg,
+html[data-mission-mascot] img[src*="img/mascot/"],
+html[data-mission-mascot] .buddy img,
+html[data-mission-mascot] .hero-buddy {
+  content:var(--mission-mascot);
+  object-fit:contain;
+}
+html[data-mission-mascot] #sparky>svg{display:none}
+html[data-mission-mascot] #sparky::before{
+  content:"";width:72px;height:72px;flex:none;
+  background:var(--mission-mascot) center/contain no-repeat;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.18));
+  animation:floaty 2.6s ease-in-out infinite;
+}
+`;
+function bindMascot(frame, assets) {
+  const selector = document.getElementById("mission-mascot");
+  const image = document.getElementById("selected-mascot");
+  const key = "mission-control.mascot";
+  let selected = "red";
+  try {
+    const previous = localStorage.getItem(key);
+    if (Object.hasOwn(assets,previous)) selected = previous;
+  } catch {}
+  selector.value = selected;
+  function applyToSubject() {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc?.body || !doc.querySelector("header")) return;
+      const root = doc.documentElement;
+      root.dataset.missionMascot = selector.value;
+      root.style.setProperty("--mission-mascot", "url(" + JSON.stringify(new URL(assets[selector.value],location.href).href) + ")");
+      if (!doc.getElementById("mission-mascot-adapter")) {
+        const style = doc.createElement("style");
+        style.id = "mission-mascot-adapter";
+        style.textContent = mascotStyles;
+        doc.head.append(style);
+      }
+    } catch {}
+  }
+  function apply() {
+    image.src = assets[selector.value];
+    try { localStorage.setItem(key,selector.value); } catch {}
+    applyToSubject();
+  }
+  selector.addEventListener("change",apply);
+  frame.addEventListener("load",applyToSubject);
+  apply();
+}
+
+function googleError(error) {
+  return ({
+    "auth/popup-blocked":"Allow pop-ups for Mission Control, then try again.",
+    "auth/popup-closed-by-user":"The Google window closed. You can try again.",
+    "auth/unauthorized-domain":"This address needs to be authorized in Firebase.",
+    "auth/operation-not-allowed":"Google sign-in needs to be enabled in Firebase.",
+    "auth/network-request-failed":"Check your internet connection and try again.",
+    "auth/operation-not-supported-in-this-environment":"Open Mission Control in Safari or Chrome to sign in."
+  })[error?.code] || "Google sign-in couldn’t finish. Try again in Safari or Chrome.";
+}
+
+function connectGoogle(auth, api, onSession) {
+  const login = document.getElementById("login");
+  const button = login.querySelector("button");
+  const message = document.getElementById("login-status");
+  const logout = document.getElementById("logout");
+  let attempt = 0;
+  button.disabled = true;
+  login.hidden = false;
+  message.textContent = "Connecting to Google…";
+  login.addEventListener("submit",async event => {
+    event.preventDefault();
+    button.disabled = true;
+    try {
+      message.textContent = "Opening Google sign-in…";
+      const provider = new api.GoogleAuthProvider();
+      provider.setCustomParameters({prompt:"select_account"});
+      await api.signInWithPopup(auth,provider);
+    } catch (error) {
+      message.textContent = googleError(error);
+      button.disabled = false;
+    }
+  });
+  logout.addEventListener("click",async () => {
+    try { await api.signOut(auth); }
+    catch { document.getElementById("status").textContent = "Sign-out could not finish. Try again."; }
+  });
+  api.onAuthStateChanged(auth,async user => {
+    const request = ++attempt;
+    try {
+      const token = user && await user.getIdTokenResult();
+      if (request !== attempt) return;
+      const googleUser = token?.signInProvider === "google.com" ? user : null;
+      login.hidden = !!googleUser;
+      logout.hidden = !googleUser;
+      button.disabled = false;
+      message.textContent = "";
+      onSession(googleUser);
+    } catch (error) {
+      if (request !== attempt) return;
+      login.hidden = false;
+      button.disabled = false;
+      message.textContent = googleError(error);
+      onSession(null);
+    }
+  });
+}
+
 
 function startPreview(subjects) {
   const get = id => document.getElementById(id);
@@ -389,13 +513,48 @@ function startPreview(subjects) {
 
 const now = new Date();
 const date = document.getElementById("reportDay");
+const frame = document.getElementById("subject-frame");
 date.value = date.max = [now.getFullYear(),now.getMonth()+1,now.getDate()]
   .map(part => String(part).padStart(2,"0")).join("-");
-startPreview([
-  {id:"islamic",name:"Islamic Studies",url:"https://gemvera1.github.io/Islamic-Studies/"},
-  {id:"urdu",name:"Urdu",url:"https://gemvera1.github.io/Urdu/"},
-  {id:"science",name:"WonderLab",url:"https://gemvera1.github.io/wonderlab/"}
-]);
+bindMascot(frame,{red:"img/mascot/happy.webp",green:"/Urdu/img/happy.webp"});
+let sessionUid;
+let started = false;
+function showSession(user) {
+  if (!user) {
+    if (started) {
+      sessionUid = undefined;
+      frame.removeAttribute("src");
+      location.reload();
+    }
+    return;
+  }
+  if (started && sessionUid !== user.uid) {
+    frame.removeAttribute("src");
+    location.reload();
+    return;
+  }
+  sessionUid = user.uid;
+  if (started) return;
+  started = true;
+  startPreview([
+    {id:"islamic",name:"Islamic Studies",url:"https://gemvera1.github.io/Islamic-Studies/"},
+    {id:"urdu",name:"Urdu",url:"https://gemvera1.github.io/Urdu/"},
+    {id:"science",name:"WonderLab",url:"https://gemvera1.github.io/wonderlab/"}
+  ]);
+  window.missionShell.googleSession = () => sessionUid;
+}
+const cdn = "https://www.gstatic.com/firebasejs/10.12.2/";
+try {
+  if (!window.WG.FIREBASE?.apiKey) throw Error("Firebase configuration unavailable");
+  const [appApi,authApi] = await Promise.all([
+    import(cdn + "firebase-app.js"), import(cdn + "firebase-auth.js")
+  ]);
+  const auth = authApi.getAuth(appApi.initializeApp(window.WG.FIREBASE));
+  await authApi.setPersistence(auth,authApi.browserLocalPersistence);
+  connectGoogle(auth,authApi,showSession);
+} catch {
+  document.getElementById("login-status").textContent = "Google sign-in couldn’t load. Check your internet connection and reload.";
+}
 </script>
 </body>
 </html>
