@@ -3,34 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f7ed">
+<meta name="theme-color" content="#f3f7f5">
 <title>Hamdaan’s Mission Control</title>
-<style>:root{color-scheme:light;--page:#f7f7ed;--card:#fffef7;--ink:#19382d;--muted:#4d675a;--line:#d8e2d4;--accent:#226347;--soft:#e5efe2;--font:system-ui,-apple-system,"Segoe UI",sans-serif}
+<style>@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap");
+:root{color-scheme:light;--page:#f3f7f5;--card:#fff;--ink:#14302a;--muted:#3d5a52;--line:#cfdcd6;--accent:#0a7a5c;--soft:#eaf1ee;--accent-soft:#d9f3ea;--shadow:0 2px 10px rgba(20,48,42,.08);--font:"Fredoka","Trebuchet MS",system-ui,sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;min-height:100dvh;background:var(--page);color:var(--ink);font:16px/1.5 var(--font)}
+body{margin:0;min-height:100dvh;background:var(--page);color:var(--ink);font:18px/1.6 var(--font)}
 a{color:inherit}
 h1,h2,h3,p{margin:0}
-h1{font-size:clamp(32px,6vw,59px);line-height:1.03;letter-spacing:-.055em}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.03;letter-spacing:-.02em}
 h2{font-size:24px;letter-spacing:-.025em}
 header{background:var(--card);border-bottom:1px solid var(--line)}
 .header-inner{max-width:1070px;margin:auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 16px;padding:9px 20px}
 .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:850;letter-spacing:-.02em}
-.brand span{display:grid;place-items:center;width:32px;height:32px;background:var(--accent);color:white;border-radius:9px;font-size:16px}
+.brand span{display:grid;place-items:center;width:32px;height:32px;background:var(--accent-soft);color:var(--accent);border-radius:10px;font-size:16px}
 nav{display:flex;flex-wrap:wrap;gap:3px}
 button,.button{font:inherit;font-weight:750;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:11px;text-decoration:none}
 button:hover,.button:hover{background:var(--soft)}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b87915;outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f0a800;outline-offset:3px}
 nav button{background:transparent;border-color:transparent;font-size:.9rem;padding-inline:10px}
 nav button[aria-current="page"]{background:var(--soft);color:var(--accent)}
 main{max-width:1000px;margin:auto;padding:clamp(28px,6vw,76px) 20px 28px}
 #status{font-size:.88rem;color:var(--muted)}
 #status:not(:empty){margin-bottom:12px}
-.hero{background:#e7eee1;border:1px solid var(--line);border-radius:24px;padding:clamp(22px,6vw,52px);display:grid;gap:12px}
+.hero{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:18px;padding:clamp(18px,5vw,34px);display:grid;gap:12px}
 .hero p,.muted{color:var(--muted)}
 .worlds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
-.world{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:82px;padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink);font:inherit;text-decoration:none;cursor:pointer;text-align:left}
-.world:hover{background:#edf3e9;border-color:#9dbab0}
+.world{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:82px;padding:12px;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);background:var(--card);color:var(--ink);font:inherit;text-decoration:none;cursor:pointer;text-align:left}
+.world:hover{background:var(--accent-soft);border-color:#0e9a74}
 .world-heading{display:flex;align-items:center;gap:9px}
 .icon{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:12px;background:var(--soft);font-size:22px}
 .launch-arrow{font-size:23px;color:var(--accent)}
@@ -49,12 +50,14 @@ body:has(#lesson:not([hidden])) main{max-width:none;padding:0}
 body:has(#lesson:not([hidden])) #status:not(:empty){margin:0;padding:4px 20px;background:var(--soft)}
 #subject-frame{display:block;width:100%;height:calc(100dvh - var(--lesson-offset,64px));min-height:220px;border:0;background:var(--page)}
 @media(max-width:700px){.worlds{grid-template-columns:1fr;gap:8px}.world{min-height:62px}.header-inner{padding-inline:12px}main{padding-inline:14px}nav button{padding-inline:7px}}
+
+.brand span img{width:28px;height:28px;object-fit:contain}.world .icon{background:var(--accent-soft)}
 </style>
 </head>
 <body>
 <header id="top-bar">
   <div class="header-inner">
-    <a id="brand" class="brand" href="./"><span aria-hidden="true">✦</span> Mission Control</a>
+    <a id="brand" class="brand" href="mission-control-v2.html"><span aria-hidden="true"><img src="img/brand/logo-mark.webp" alt="" width="28" height="28"></span> Mission Control</a>
     <nav id="subject-nav" aria-label="Learning areas" hidden>
       <button id="home" type="button">Home</button>
     </nav>
@@ -148,13 +151,14 @@ function startPreview(subjects) {
   const navigation = bindNavigation(subjects,open,home);
   const save = id => localStorage.setItem("mission.preview.last",id);
   frame.addEventListener("load",() => {
-    if (!active || !frame.contentDocument?.head) return;
+    if (!active || active.id === "islamic" || !frame.contentDocument?.head) return;
     const doc = frame.contentDocument;
+    doc.documentElement.dataset.missionTheme = "light";
+    doc.body.dataset.missionSubject = active.id;
     const style = doc.createElement("style");
-    style.textContent = "html,html[data-theme]{\n  color-scheme:light;\n  --page:#f7f7ed!important;--card:#fffef7!important;--soft:#e5efe2!important;\n  --soft2:#dce9dd!important;--soft3:#d0e0d3!important;--line:#d8e2d4!important;\n  --ink:#19382d!important;--ink2:#345648!important;--ink3:#4d675a!important;\n  --acc:#226347!important;--acc2:#1e563f!important;--accsoft:#e5efe2!important\n}\nhtml body{background:#f7f7ed!important;background-image:none!important;color:#19382d;font-family:system-ui,-apple-system,\"Segoe UI\",sans-serif}\nhtml body>header{background:#fffef7!important;border-color:#d8e2d4!important;box-shadow:none!important}\nhtml body h1,html body h2,html body h3,html body .kid-title,html body .font-display{font-family:system-ui,-apple-system,\"Segoe UI\",sans-serif;letter-spacing:-.025em}\nhtml body [dir=\"rtl\"],html body .urdu-text{letter-spacing:normal}\nhtml body .urdu-text{font-family:\"Noto Nastaliq Urdu\",serif}\nhtml body .hero-gradient{background:#226347}\nhtml body #themeBtn{display:none!important}\nhtml body :focus-visible{outline:3px solid #b87915;outline-offset:2px}\r\n/* Mission Control already identifies the active subject in its navigation. */\nhtml body>header #brand,\nhtml body>header #brandHomeBtn,\nhtml body>header .subject-brand{display:none!important}\nhtml body>header .stats-bar{margin-inline-start:auto}\r\n";
+    style.textContent = "/* Islamic Studies light theme, applied to the other learning areas. */\n@import url(\"https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap\");\n\nhtml[data-mission-theme=\"light\"]{\n  color-scheme:light;\n  --mission-page:#f3f7f5;\n  --mission-card:#fff;\n  --mission-soft:#eaf1ee;\n  --mission-soft2:#dde8e3;\n  --mission-line:#cfdcd6;\n  --mission-ink:#14302a;\n  --mission-text:#3d5a52;\n  --mission-accent:#0e9a74;\n  --mission-accent-dark:#0a7a5c;\n  --mission-accent-soft:#d9f3ea;\n  --mission-font:\"Fredoka\",\"Trebuchet MS\",system-ui,sans-serif;\n}\nhtml[data-mission-theme=\"light\"] body{\n  background:var(--mission-page);\n  color:var(--mission-ink);\n  font-family:var(--mission-font);\n}\nhtml[data-mission-theme=\"light\"] body :is(h1,h2,h3,.kid-title,.font-display){\n  font-family:var(--mission-font);\n}\nhtml[data-mission-theme=\"light\"] body .urdu-text{\n  font-family:\"Noto Nastaliq Urdu\",serif;\n}\nhtml[data-mission-theme=\"light\"] body :focus-visible{\n  outline:3px solid #f0a800;\n  outline-offset:2px;\n}\nhtml[data-mission-theme=\"light\"] body>header{\n  background:var(--mission-card);\n  border-color:var(--mission-line);\n}\nhtml[data-mission-theme=\"light\"] .card-shadow{\n  box-shadow:0 2px 10px rgba(20,48,42,.08);\n}\n\n/* Word Garden's Tailwind palette expects space-separated RGB channels. */\nhtml[data-mission-theme=\"light\"] body[data-mission-subject=\"urdu\"]{\n  --soft0:243 247 245;\n  --soft:234 241 238;\n  --line:207 220 214;\n  --ink:20 48 42;\n  --ink2:61 90 82;\n  --ink3:87 115 105;\n  --acc:14 154 116;\n  --acctext:10 122 92;\n  --accdark:10 122 92;\n  --accsoft:217 243 234;\n}\nhtml[data-mission-theme=\"light\"] body[data-mission-subject=\"urdu\"] :is(.bg-white,.bg-white\\/95){background-color:var(--mission-card)}\n\n/* WonderLab uses slate surfaces and indigo for its main actions. */\nhtml[data-mission-theme=\"light\"] body[data-mission-subject=\"science\"]{\n  --page:var(--mission-page);\n  --card:var(--mission-card);\n  --soft:var(--mission-soft);\n  --soft2:var(--mission-soft2);\n  --soft3:#cfdcd6;\n  --line:var(--mission-line);\n  --ink:var(--mission-ink);\n  --ink2:var(--mission-text);\n  --ink3:#577369;\n}\nhtml[data-mission-theme=\"light\"] body[data-mission-subject=\"science\"] .hero-gradient{\n  background:linear-gradient(110deg,#0a7a5c,#0e9a74);\n}\nhtml[data-mission-theme=\"light\"] body[data-mission-subject=\"science\"] :is(.bg-indigo-50,.bg-indigo-100){background-color:var(--mission-accent-soft)}\nhtml[data-mission-theme=\"light\"] body[data-mission-subject=\"science\"] :is(.bg-indigo-500,.bg-indigo-600,.bg-indigo-700){background-color:var(--mission-accent-dark)}\nhtml[data-mission-theme=\"light\"] body[data-mission-subject=\"science\"] :is(.text-indigo-500,.text-indigo-600,.text-indigo-700,.text-indigo-800){color:var(--mission-accent-dark)}\nhtml[data-mission-theme=\"light\"] body[data-mission-subject=\"science\"] :is(.border-indigo-100,.border-indigo-200,.border-indigo-300){border-color:var(--mission-line)}\r\nhtml[data-mission-theme=\"light\"] body[data-mission-subject=\"science\"] .bg-white{background-color:var(--mission-card)}\nhtml[data-mission-theme=\"light\"] body[data-mission-subject=\"science\"] .bg-slate-50{background-color:var(--mission-soft)}\nhtml[data-mission-theme=\"light\"] body[data-mission-subject=\"science\"] .bg-slate-100{background-color:var(--mission-soft2)}\nhtml[data-mission-theme=\"light\"] body[data-mission-subject=\"science\"] :is(.border-slate-200,.border-slate-300){border-color:var(--mission-line)}\nhtml[data-mission-theme=\"light\"] body[data-mission-subject=\"science\"] :is(.text-slate-800,.text-slate-900){color:var(--mission-ink)}\nhtml[data-mission-theme=\"light\"] body[data-mission-subject=\"science\"] :is(.text-slate-500,.text-slate-600,.text-slate-700){color:var(--mission-text)}\r\n";
     doc.head.append(style);
-    const name = doc.querySelector('header button[onclick*="switchTab"]');
-    if (name) name.classList.add("subject-brand");
+
   });
   window.missionShell = {
     canOpen: id => active?.id === id,
