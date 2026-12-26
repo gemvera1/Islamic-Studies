@@ -71,6 +71,23 @@ input{background:var(--field,var(--card));color:var(--ink);border-color:var(--li
 #mascot-message{position:absolute;z-index:3;top:calc(100% + 5px);left:0;width:max-content;max-width:min(74vw,275px);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:7px 10px;box-shadow:var(--shadow)}
 @keyframes mascot-hop{0%,100%{transform:translateY(0)}42%{transform:translateY(-5px) rotate(-5deg)}}
 @media(prefers-reduced-motion:no-preference){.mascot-hop{animation:mascot-hop .36s ease}}
+body:has(#login:not([hidden])) .theme-control{display:none}
+#login{max-width:440px;padding:clamp(20px,5vw,34px);gap:13px;box-shadow:var(--shadow);margin:0 auto}
+.login-heading{display:grid;gap:5px;margin-bottom:5px}
+#login h1{font-size:clamp(26px,5vw,35px)}
+#login label{font-weight:600}
+#login input{width:100%}
+#login button:disabled{cursor:wait;opacity:.7}
+.login-google,.login-primary{width:100%}
+.login-primary{background:#0a7a5c;border-color:#0a7a5c;color:#fff}
+.login-primary:hover{background:#08674e;color:#fff}
+.login-divider{display:flex;align-items:center;gap:10px;font-size:.85em;color:var(--muted);margin-top:12px}
+.login-divider::before,.login-divider::after{content:"";height:1px;flex:1;background:var(--line)}
+#login .login-link{background:transparent;border:0;color:var(--accent);padding:2px 0;justify-content:flex-start;font-size:.83em;text-decoration:underline}
+#login-options{display:flex;justify-content:flex-end;margin-top:-9px}
+.login-footer{border-top:1px solid var(--line);text-align:center}
+#login:has(#login-back:not([hidden])) .login-footer{display:none}
+#login-status:empty{display:none}
 </style>
 </head>
 <body>
@@ -110,10 +127,24 @@ input{background:var(--field,var(--card));color:var(--ink);border-color:var(--li
     <a class="world" href="https://gemvera1.github.io/wonderlab/"><span class="world-heading"><span class="icon" aria-hidden="true">🔬</span><strong>WonderLab</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
   </div>
 </section>
-<form id="login" class="panel">
-<h1>Sign in to Mission Control</h1>
-  <button type="submit" disabled>Continue with Google</button>
-  <p id="login-status" class="muted" role="status">Connecting to Google…</p><noscript>Enable JavaScript and reload to sign in.</noscript>
+<form id="login" class="panel" aria-labelledby="login-title">
+  <div class="login-heading">
+    <h1 id="login-title">Sign in</h1>
+    <p id="login-description" class="muted">Use your account to open Mission Control.</p>
+  </div>
+  <div id="google-option">
+    <button id="google-submit" class="login-google" type="button" disabled>Continue with Google</button>
+    <p class="login-divider">or use email</p>
+  </div>
+  <label>Email <input name="email" type="email" autocomplete="email" inputmode="email" required></label>
+  <label id="password-row">Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <div id="login-options">
+    <button id="login-forgot" class="login-link" type="button" disabled>Forgot password?</button>
+  </div>
+  <button id="email-submit" class="login-primary" type="submit" disabled>Sign in</button>
+  <button id="login-back" class="login-link" type="button" hidden>Back to sign in</button>
+  <p id="login-status" class="muted" role="status">Connecting…</p><noscript>Enable JavaScript and reload to sign in.</noscript>
+  <div class="login-footer"><button id="login-create" class="login-link" type="button" disabled>Create account</button></div>
 </form>
 <section id="dashboard" hidden>
   <div class="hero">
@@ -432,59 +463,134 @@ function bindMascot(frame, assets) {
   pose("happy");
 }
 
-function googleError(error) {
+function authError(error, mode) {
   return ({
     "auth/popup-blocked":"Allow pop-ups for Mission Control, then try again.",
     "auth/popup-closed-by-user":"The Google window closed. You can try again.",
     "auth/unauthorized-domain":"This address needs to be authorized in Firebase.",
-    "auth/operation-not-allowed":"Google sign-in needs to be enabled in Firebase.",
+    "auth/operation-not-allowed":"This sign-in method needs to be enabled in Firebase.",
     "auth/network-request-failed":"Check your internet connection and try again.",
-    "auth/operation-not-supported-in-this-environment":"Open Mission Control in Safari or Chrome to sign in."
-  })[error?.code] || "Google sign-in couldn’t finish. Try again in Safari or Chrome.";
+    "auth/operation-not-supported-in-this-environment":"Open Mission Control in Safari or Chrome to sign in.",
+    "auth/invalid-email":"Enter a valid email address.",
+    "auth/invalid-credential":"The email or password didn’t match. Try again or reset your password.",
+    "auth/user-not-found":"The email or password didn’t match. Try again or reset your password.",
+    "auth/wrong-password":"The email or password didn’t match. Try again or reset your password.",
+    "auth/email-already-in-use":"That email already has an account. Choose Sign in or reset your password.",
+    "auth/weak-password":"Choose a stronger password with at least six characters.",
+    "auth/password-does-not-meet-requirements":"Use a longer password with a mix of letters, numbers, and symbols.",
+    "auth/too-many-requests":"Too many attempts. Wait a little and try again.",
+    "auth/account-exists-with-different-credential":"This email already uses another sign-in method. Try signing in with your email and password."
+  })[error?.code] || (mode === "google"
+    ? "Google sign-in couldn’t finish. Try again in Safari or Chrome."
+    : "We couldn’t finish that request. Check your connection and try again.");
 }
 
-function connectGoogle(auth, api, onSession) {
-  const login = document.getElementById("login");
-  const button = login.querySelector("button");
-  const message = document.getElementById("login-status");
-  const logout = document.getElementById("logout");
+function connectAccount(auth, api, onSession, beforeSignOut = async () => {}) {
+  const get = id => document.getElementById(id);
+  const login = get("login");
+  const title = get("login-title");
+  const description = get("login-description");
+  const submit = get("email-submit");
+  const google = get("google-submit");
+  const message = get("login-status");
+  const logout = get("logout");
+  const email = login.elements.email;
+  const password = login.elements.password;
+  let mode = "signin";
   let attempt = 0;
-  button.disabled = true;
+  let busy = true;
+  const modes = {
+    signin:["Sign in","Use your account to open Mission Control.","Sign in"],
+    create:["Create your account","Enter an email and choose a password.","Create account"],
+    reset:["Reset your password","Enter the email you use for Mission Control.","Send reset link"]
+  };
+  function setBusy(value) {
+    busy = value;
+    for (const control of [submit,google,get("login-create"),get("login-forgot"),get("login-back")]) control.disabled = value;
+  }
+  function setMode(next) {
+    mode = next;
+    const [heading,subtitle,action] = modes[mode];
+    title.textContent = heading;
+    description.textContent = subtitle;
+    submit.textContent = action;
+    const signingIn = mode === "signin";
+    const resetting = mode === "reset";
+    get("password-row").hidden = resetting;
+    password.required = !resetting;
+    password.minLength = mode === "create" ? 6 : 0;
+    password.autocomplete = mode === "create" ? "new-password" : "current-password";
+    password.value = "";
+    get("login-options").hidden = !signingIn;
+    get("login-back").hidden = signingIn;
+    get("google-option").hidden = !signingIn;
+    message.textContent = "";
+  }
   login.hidden = false;
-  message.textContent = "Connecting to Google…";
-  login.addEventListener("submit",async event => {
-    event.preventDefault();
-    button.disabled = true;
+  setBusy(true);
+  message.textContent = "Connecting…";
+  get("login-create").onclick = () => {setMode("create");email.focus();};
+  get("login-forgot").onclick = () => {setMode("reset");email.focus();};
+  get("login-back").onclick = () => {setMode("signin");email.focus();};
+  google.onclick = async () => {
+    if (busy) return;
+    setBusy(true);
     try {
       message.textContent = "Opening Google sign-in…";
       const provider = new api.GoogleAuthProvider();
       provider.setCustomParameters({prompt:"select_account"});
       await api.signInWithPopup(auth,provider);
     } catch (error) {
-      message.textContent = googleError(error);
-      button.disabled = false;
+      message.textContent = authError(error,"google");
+    } finally {
+      setBusy(false);
+    }
+  };
+  login.addEventListener("submit",async event => {
+    event.preventDefault();
+    if (busy) return;
+    const action = mode;
+    const address = email.value.trim();
+    setBusy(true);
+    message.textContent = action === "reset" ? "Requesting a reset link…" : "Signing in…";
+    try {
+      if (action === "create") {
+        message.textContent = "Creating your account…";
+        await api.createUserWithEmailAndPassword(auth,address,password.value);
+      } else if (action === "reset") {
+        await api.sendPasswordResetEmail(auth,address);
+        message.textContent = "If an account exists for that email, a reset link will arrive shortly.";
+      } else {
+        await api.signInWithEmailAndPassword(auth,address,password.value);
+      }
+    } catch (error) {
+      message.textContent = action === "reset" && error?.code === "auth/user-not-found"
+        ? "If an account exists for that email, a reset link will arrive shortly."
+        : authError(error,action);
+    } finally {
+      setBusy(false);
     }
   });
   logout.addEventListener("click",async () => {
-    try { await api.signOut(auth); }
-    catch { document.getElementById("status").textContent = "Sign-out could not finish. Try again."; }
+    try { await beforeSignOut(); await api.signOut(auth); }
+    catch { get("status").textContent = "Sign-out could not finish. Try again."; }
   });
   api.onAuthStateChanged(auth,async user => {
     const request = ++attempt;
     try {
       const token = user && await user.getIdTokenResult();
       if (request !== attempt) return;
-      const googleUser = token?.signInProvider === "google.com" ? user : null;
-      login.hidden = !!googleUser;
-      logout.hidden = !googleUser;
-      button.disabled = false;
-      message.textContent = "";
-      onSession(googleUser);
+      const account = ["google.com","password"].includes(token?.signInProvider) ? user : null;
+      login.hidden = !!account;
+      logout.hidden = !account;
+      setBusy(false);
+      setMode("signin");
+      onSession(account);
     } catch (error) {
       if (request !== attempt) return;
       login.hidden = false;
-      button.disabled = false;
-      message.textContent = googleError(error);
+      setBusy(false);
+      message.textContent = authError(error);
       onSession(null);
     }
   });
@@ -631,9 +737,9 @@ try {
   ]);
   const auth = authApi.getAuth(appApi.initializeApp(window.WG.FIREBASE));
   await authApi.setPersistence(auth,authApi.browserLocalPersistence);
-  connectGoogle(auth,authApi,showSession);
+  connectAccount(auth,authApi,showSession);
 } catch {
-  document.getElementById("login-status").textContent = "Google sign-in couldn’t load. Check your internet connection and reload.";
+  document.getElementById("login-status").textContent = "Sign-in couldn’t load. Check your internet connection and reload.";
 }
 </script>
 </body>
