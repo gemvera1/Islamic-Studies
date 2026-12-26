@@ -88,6 +88,9 @@ body:has(#login:not([hidden])) .theme-control{display:none}
 .login-footer{border-top:1px solid var(--line);text-align:center}
 #login:has(#login-back:not([hidden])) .login-footer{display:none}
 #login-status:empty{display:none}
+.progress-totals{padding:8px 12px;background:var(--soft);border-radius:10px}
+.activity-group h4{font-size:.9em;margin:10px 0 4px;color:var(--muted)}
+.activity-group h3{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -124,7 +127,7 @@ body:has(#login:not([hidden])) .theme-control{display:none}
     <a class="world" href="https://gemvera1.github.io/Islamic-Studies/"><span class="world-heading"><span class="icon" aria-hidden="true">📖</span><strong>Islamic Studies</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
     <a class="world" href="https://gemvera1.github.io/Urdu/"><span class="world-heading"><span class="icon" aria-hidden="true">🌱</span><strong>Urdu</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
     <a class="world" href="math-explorer/"><span class="world-heading"><span class="icon" aria-hidden="true">➕</span><strong>Math Explorer</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
-    <a class="world" href="https://gemvera1.github.io/wonderlab/"><span class="world-heading"><span class="icon" aria-hidden="true">🔬</span><strong>WonderLab</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
+    <a class="world" href="https://gemvera1.github.io/wonderlab/"><span class="world-heading"><span class="icon" aria-hidden="true">🔬</span><strong>Science</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
   </div>
 </section>
 <form id="login" class="panel" aria-labelledby="login-title">
@@ -156,7 +159,7 @@ body:has(#login:not([hidden])) .theme-control{display:none}
   <section class="panel" id="parent-report" hidden>
     <label class="date-picker">Choose a day <input id="reportDay" type="date"></label>
     <div id="report" aria-live="polite"></div>
-    <p class="muted">Completed activities show what he practised. Quiz and recall results show what he demonstrated in the app.</p>
+    <p class="muted">Saved milestones are shown above the activity recorded for the selected day.</p>
   </section>
 </section>
 <section id="lesson" hidden>
@@ -364,25 +367,48 @@ html[data-mission-mascot] img[src*="img/mascot/"],
 html[data-mission-mascot] .buddy img,
 html[data-mission-mascot] .hero-buddy {content:var(--mission-mascot);object-fit:contain}
 html[data-mission-mascot] #sparky>svg{display:none}
-html[data-mission-mascot] #sparky::before{
-  content:"";width:72px;height:72px;flex:none;
-  background:var(--mission-mascot) center/contain no-repeat;
+html[data-mission-mascot] #sparky .mission-sparky{
+  pointer-events:auto;cursor:pointer;flex:none;width:112px;height:112px;
+  border:0;padding:0;background:transparent;color:inherit;
+}
+html[data-mission-mascot] #sparky .mission-sparky img{
+  display:block;width:100%;height:100%;object-fit:contain;
+  content:var(--mission-mascot);
   filter:drop-shadow(0 4px 6px rgba(0,0,0,.18));
-  animation:floaty 2.6s ease-in-out infinite;
+}
+html[data-mission-mascot] #buddy:not([hidden]){display:flex!important;transform:none!important}
+html[data-mission-mascot] body #buddy #buddyImg{
+  width:128px!important;height:128px!important;pointer-events:auto;cursor:pointer;
+}
+@media(max-width:640px){
+  html[data-mission-mascot] body #buddy #buddyImg{width:92px!important;height:92px!important}
+  html[data-mission-mascot] #sparky .mission-sparky{width:92px;height:92px}
 }
 `;
-const poses = ["happy","reading","thinking","proud","party","wow","calm","sleepy"];
-const gestures = [
-  ["reading","Let’s read the next question together."],
-  ["thinking","Take your time. What could you try?"],
-  ["proud","Show me something you figured out!"],
-  ["party","A little celebration for showing up!"]
-];
+const looks = {
+  red:["reading","thinking","proud","party","wow","calm","sleepy","curious","happy"],
+  green:["reading","thinking","proud","party","wow","calm","sleepy","curious","happy",
+    "strong","yum","pro","write","angry","no","zombie","crash","puzzled","forgive","hiding",
+    "nervous","shades","crossed","tongue","dance","jump","confused","sad","dizzy","tease","smirk",
+    "beggar","pro2","master","legend"].filter(pose => pose !== "curious")
+};
+const alternates = {
+  curious:"thinking",strong:"proud",pro:"proud",pro2:"proud",master:"party",legend:"party",
+  jump:"party",dance:"party",shades:"proud",crossed:"proud",forgive:"calm",write:"reading",
+  zombie:"sleepy",sad:"thinking",nervous:"thinking",hiding:"thinking",puzzled:"thinking",
+  confused:"thinking",no:"thinking",angry:"thinking",dizzy:"wow",crash:"wow",yum:"happy",
+  tongue:"wow",tease:"curious",smirk:"curious",beggar:"curious"
+};
+const words = {
+  reading:"Let’s read the next question together.",
+  thinking:"Take your time. What could you try?",
+  proud:"Show me something you figured out!",
+  party:"A little celebration for showing up!",
+  wow:"What a discovery!", calm:"A moment to breathe.", sleepy:"Time for a little stretch?",
+  curious:"I wonder what we’ll find next.", happy:"I’m glad you’re here."
+};
 function moodOf(image) {
-  const name = image?.getAttribute("src")?.split("/").pop()?.split(".")[0];
-  if (poses.includes(name)) return name;
-  return ({strong:"proud",pro:"proud",master:"party",legend:"party",jump:"party",dance:"party",
-    hiding:"thinking",puzzled:"thinking",nervous:"thinking",sad:"thinking",forgive:"calm"})[name];
+  return image?.getAttribute("src")?.split("/").pop()?.split(".")[0];
 }
 function bindMascot(frame, assets) {
   const selector = document.getElementById("mission-mascot");
@@ -405,7 +431,8 @@ function bindMascot(frame, assets) {
     return new URL(assets[selector.value].replace(/happy\.webp$/,pose+".webp"),location.href).href;
   }
   function pose(next, message = "") {
-    mood = poses.includes(next) ? next : "happy";
+    const available = looks[selector.value];
+    mood = available.includes(next) ? next : alternates[next] || "happy";
     image.src = art(mood);
     image.onerror = () => {
       image.onerror = null;
@@ -423,6 +450,37 @@ function bindMascot(frame, assets) {
     clearTimeout(timer);
     timer = setTimeout(() => {bubble.hidden = true;},3200);
   }
+  function tap() {
+    const options = looks[selector.value];
+    const next = options[turn++ % options.length];
+    pose(next,words[next] || next.charAt(0).toUpperCase() + next.slice(1) + "!");
+  }
+  function wireNative(doc) {
+    const lantern = doc.getElementById("buddyImg");
+    if (lantern && !lantern.dataset.missionTap) {
+      lantern.dataset.missionTap = "true";
+      lantern.setAttribute("role","button");
+      lantern.tabIndex = 0;
+      lantern.setAttribute("aria-label","Show another mascot expression");
+      lantern.onclick = event => {event.stopPropagation();tap();};
+      lantern.onkeydown = event => {
+        if (["Enter"," "].includes(event.key)) {event.preventDefault();tap();}
+      };
+    }
+    const sparky = doc.getElementById("sparky");
+    if (sparky && !sparky.querySelector(".mission-sparky")) {
+      const button = doc.createElement("button");
+      button.type = "button";
+      button.className = "mission-sparky";
+      button.setAttribute("aria-label","Show another mascot expression");
+      const avatar = doc.createElement("img");
+      avatar.alt = "";
+      avatar.src = art("happy");
+      button.append(avatar);
+      button.onclick = tap;
+      sparky.prepend(button);
+    }
+  }
   function connect() {
     observer?.disconnect();
     currentDoc = null;
@@ -437,12 +495,14 @@ function bindMascot(frame, assets) {
         doc.head.append(style);
       }
       doc.addEventListener("mission:mascot",event => pose(event.detail));
+      wireNative(doc);
       observer = new MutationObserver(records => {
+        wireNative(doc);
         for (const record of records) {
           const node = record.target.nodeType === 1 ? record.target : record.target.parentElement;
           if (node?.matches("#buddyImg,.buddy img,.hero-buddy") && record.attributeName === "src") {
             const reaction = moodOf(node);
-            if (reaction) pose(reaction);
+            if (looks.red.includes(reaction) || looks.green.includes(reaction)) pose(reaction);
           }
           if (node?.closest("#sparkyBubble")) {
             const response = node.textContent || "";
@@ -456,11 +516,89 @@ function bindMascot(frame, assets) {
   }
   selector.addEventListener("change",() => {
     try { localStorage.setItem(key,selector.value); } catch {}
+    turn = 0;
     pose("happy");
   });
-  talk.addEventListener("click",() => pose(...gestures[turn++ % gestures.length]));
+  talk.addEventListener("click",tap);
   frame.addEventListener("load",connect);
   pose("happy");
+}
+
+const progressKeys = {
+  islamic:"noorquest.v2",
+  urdu:"wordgarden_urdu_v11",
+  math:"g3_math_explorer_stats_v1",
+  science:"wonderlab_g3_science_state_v1"
+};
+function storedProgress(id) {
+  try { return JSON.parse(localStorage.getItem(progressKeys[id]) || "{}"); }
+  catch { return {}; }
+}
+const countLabel = (count,singular,plural=singular+"s") => count+" "+(count===1?singular:plural);
+function savedProgress(id,state) {
+  if (id === "islamic") {
+    const lessons = Object.values(state.prog || {});
+    const started = lessons.filter(lesson => ["learn","quiz","fill","recall","star"].some(step => lesson[step])).length;
+    const completed = lessons.filter(lesson => ["learn","quiz","fill","recall","star"].every(step => lesson[step])).length;
+    const mastered = Object.values(state.stars || {}).filter(stars => stars>=2).length;
+    return started || mastered ? [countLabel(started,"lesson worked on","lessons worked on"),
+      countLabel(completed,"lesson completed","lessons completed"),countLabel(mastered,"chapter challenge at 2+ stars","chapter challenges at 2+ stars")] : [];
+  }
+  if (id === "urdu") {
+    const words = state.profiles?.son?.words || [];
+    const recalled = words.filter(word => word.stage > 0 || word.streak > 0).length;
+    const bloom = words.filter(word => word.stage >= 3).length;
+    return recalled ? [countLabel(recalled,"word with recall progress","words with recall progress"),
+      countLabel(bloom,"word at Full Bloom","words at Full Bloom")] : [];
+  }
+  if (id === "math") {
+    return state.solved || state.stars ? [countLabel(state.solved || 0,"answer correct","answers correct"),
+      countLabel(state.stars || 0,"star earned","stars earned")] : [];
+  }
+  if (id === "science") {
+    const active = new Set([...Object.entries(state.stageDone || {}),...Object.entries(state.tasksDone || {})]
+      .filter(([,stages]) => Object.values(stages || {}).some(Boolean)).map(([chapter]) => chapter));
+    const experiments = Object.values(state.stageDone || {}).filter(stages => stages?.poe).length;
+    const activities = Object.values(state.tasksDone || {}).reduce((total,tasks)=>total+Object.values(tasks || {}).filter(Boolean).length,0);
+    const mastered = Object.values(state.stars || {}).filter(stars => stars>=2).length;
+    return active.size || mastered ? [countLabel(active.size,"chapter worked on","chapters worked on"),
+      countLabel(experiments,"experiment completed","experiments completed"),
+      countLabel(activities,"activity completed","activities completed"),countLabel(mastered,"chapter challenge at 2+ stars","chapter challenges at 2+ stars")] : [];
+  }
+  return [];
+}
+function progressSection(subject, day) {
+  const section = document.createElement("section");
+  section.className = "activity-group";
+  const state = storedProgress(subject.id);
+  const heading = document.createElement("h3");
+  heading.textContent = subject.name;
+  const totals = document.createElement("p");
+  totals.className = "progress-totals";
+  const summary = savedProgress(subject.id,state);
+  totals.textContent = summary.length ? summary.join(" · ") : "No saved milestones in this browser yet.";
+  const dayHeading = document.createElement("h4");
+  dayHeading.textContent = "Activity on "+day;
+  const eventKey = "mission-control.activity." + subject.id + "." + day;
+  let events = [];
+  try { events = Object.values(JSON.parse(localStorage.getItem(eventKey) || "{}")); }
+  catch {}
+  const daily = document.createElement(events.length ? "ul" : "p");
+  if (!events.length) daily.textContent = "No dated activity for this day.";
+  for (const event of events.sort((a,b) => b.at-a.at)) {
+    const row = document.createElement("li");
+    const topic = document.createElement("bdi");
+    topic.textContent = event.topic;
+    row.append(topic,document.createTextNode(" · " + event.result));
+    daily.append(row);
+  }
+  section.append(heading,totals,dayHeading,daily);
+  if (subject.id === "islamic" && state.time?.[day] > 0) {
+    const time = document.createElement("p");
+    time.textContent = "Study time recorded: " + Math.round(state.time[day]/60) + " min";
+    section.append(time);
+  }
+  return section;
 }
 
 function authError(error, mode) {
@@ -640,7 +778,7 @@ function startPreview(subjects) {
     title.textContent = "What shall we learn, Hamdaan?";
     get("learner-prompt").hidden = false;
     get("worlds").hidden = false;
-    toggle.textContent = "Parent view";
+    toggle.textContent = "Learning progress";
     const last = subjects.find(subject => subject.id === localStorage.getItem("mission.preview.last"));
     get("continue").hidden = !last;
     if (last) get("continue").onclick = () => open(last);
@@ -648,7 +786,7 @@ function startPreview(subjects) {
     navigation.show();
   }
   function showReport() {
-    title.textContent = "Hamdaan’s learning activity";
+    title.textContent = "Hamdaan’s learning progress";
     get("learner-prompt").hidden = true;
     get("continue").hidden = true;
     get("worlds").hidden = true;
@@ -659,25 +797,9 @@ function startPreview(subjects) {
   function renderReport() {
     const results = get("report");
     results.replaceChildren();
-    for (const subject of subjects) {
-      const section = document.createElement("section");
-      section.className = "activity-group";
-      const heading = document.createElement("h3");
-      heading.textContent = subject.name;
-      section.append(heading);
-      const events = Object.values(JSON.parse(localStorage.getItem(
-        "mission-control.activity." + subject.id + "." + get("reportDay").value
-      ) || "{}"));
-      const list = document.createElement(events.length ? "ul" : "p");
-      if (!events.length) list.textContent = "No activity saved for this day.";
-      for (const event of events.sort((a,b) => b.at-a.at)) {
-        const row = document.createElement("li");
-        row.textContent = event.topic + " · " + event.result;
-        list.append(row);
-      }
-      section.append(list);
-      results.append(section);
-    }
+    const day = get("reportDay").value;
+    if (!day) return;
+    results.append(...subjects.map(subject => progressSection(subject,day)));
   }
   for (const [index,subject] of subjects.entries()) {
     const link = get("setup").querySelectorAll("a.world")[index].cloneNode(true);
@@ -725,7 +847,7 @@ function showSession(user) {
     {id:"islamic",name:"Islamic Studies",url:"https://gemvera1.github.io/Islamic-Studies/"},
     {id:"urdu",name:"Urdu",url:"https://gemvera1.github.io/Urdu/"},
     {id:"math",name:"Math Explorer",url:"https://gemvera1.github.io/Islamic-Studies/math-explorer/"},
-    {id:"science",name:"WonderLab",url:"https://gemvera1.github.io/wonderlab/"}
+    {id:"science",name:"Science",url:"https://gemvera1.github.io/wonderlab/"}
   ]);
   window.missionShell.googleSession = () => sessionUid;
 }
@@ -744,4 +866,5 @@ try {
 </script>
 </body>
 </html>
+
 
