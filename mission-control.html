@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11152c">
+<title>Hamdaan’s Mission Control</title>
+<style>
+:root{color-scheme:dark;--bg:#11152c;--panel:#1b2140;--line:#394466;--text:#f7f6ff;--muted:#bec8e7;--mint:#a7f0d0;--pink:#ffc8e1;--yellow:#ffe199;--violet:#cfc2ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 78% 0,#272349,transparent 46%),var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}main,header>div{width:min(1120px,calc(100% - 34px));margin:auto}header{border-bottom:1px solid var(--line)}header>div{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800}.brand{display:flex;align-items:center;gap:10px}.brand b{background:var(--mint);color:var(--bg);border-radius:12px;padding:6px 11px}.xp{background:#302951;color:var(--violet);border-radius:40px;padding:7px 15px;white-space:nowrap}main{padding:29px 0 38px}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,5vw,47px);line-height:1.1;letter-spacing:-.04em}h2{font-size:25px;letter-spacing:-.025em}h3{font-size:19px}.muted,small{color:var(--muted)}.intro{margin:0 0 17px;color:var(--muted);font-weight:650}.hero,.panel,.world{border:1px solid var(--line);border-radius:24px;background:var(--panel)}.hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(20px,4vw,42px);background:linear-gradient(115deg,#342d64,#202448 75%);display:grid;grid-template-columns:1fr auto;gap:18px}.hero h1{overflow-wrap:anywhere}.hero p{margin-top:9px}.hero a{margin-top:18px}.label{display:block;color:var(--mint);font-size:.77rem;letter-spacing:.12em;text-transform:uppercase;font-weight:850;margin-bottom:8px}.orbit{width:190px;height:140px;place-self:center;display:grid;place-items:center;position:relative;font-size:73px}.orbit:before,.orbit:after{content:"";position:absolute;border:1px solid #afa4e6;border-radius:50%;width:100%;height:57%;transform:rotate(-23deg);z-index:-1}.orbit:after{transform:rotate(24deg);border-color:#746faf}.orbit span{position:absolute;font-size:19px;color:var(--yellow);right:5%;top:4%}.orbit span+span{right:auto;top:auto;bottom:3%;left:8%;color:var(--mint)}.controls,.section-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.section-head{justify-content:space-between;margin:25px 0 11px}.overview,.worlds,.extras{display:grid;gap:14px}.overview{grid-template-columns:1fr 1fr;margin-top:14px}.worlds{grid-template-columns:repeat(3,minmax(0,1fr))}.extras{grid-template-columns:1fr 1fr;margin-top:14px}.panel,.world{padding:18px;min-width:0;overflow-wrap:anywhere}.world{display:flex;flex-direction:column;gap:9px;border-top:4px solid var(--accent)}.world header{border:0;display:flex;align-items:center;gap:10px;min-height:46px}.icon{font-size:24px;background:#293253;border-radius:12px;padding:5px 9px}.world a{align-self:start;margin-top:auto}.stage{color:var(--accent);font-weight:750}.skill{min-height:3em}.dots{display:flex;gap:8px;margin:8px 0}.dot{height:31px;width:31px;border-radius:50%;display:grid;place-items:center;border:1px solid #8590b7;color:var(--muted);font-weight:800}.dot.done{background:var(--mint);border-color:var(--mint);color:var(--bg)}button,.button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:11px;padding:8px 13px;text-decoration:none;background:var(--mint);color:#102a24;font:inherit;font-weight:800;cursor:pointer}.secondary{background:#262e51;border-color:#526086;color:var(--text)}button:hover,.button:hover{filter:brightness(1.12)}:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}button:disabled{opacity:.55;cursor:default}.panel .controls{margin-top:12px}.stack>*+*{margin-top:8px}.menu{list-style:none;padding:0;margin:8px 0 0}.menu li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}footer{margin-top:20px;color:var(--muted);font-size:.875rem}dialog{width:min(520px,calc(100% - 24px));max-height:90dvh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:20px}dialog::backdrop{background:#0b0e20cc}form label{display:grid;gap:4px;margin:10px 0;font-weight:700}input,select,textarea{width:100%;background:#11162f;color:var(--text);border:1px solid #68749a;border-radius:8px;padding:9px;font:inherit}textarea{resize:vertical}.toast{position:fixed;z-index:4;bottom:14px;left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);padding:10px 15px;background:var(--mint);color:var(--bg);border-radius:12px;font-weight:750}.toast:empty{display:none}.review li{margin-bottom:9px}.entry{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.spacer{margin-top:10px}
+@media(max-width:740px){.worlds{grid-template-columns:1fr}.skill{min-height:auto}.orbit{width:110px;height:100px;font-size:48px}}@media(max-width:490px){.overview,.extras{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.orbit{display:none}.panel,.world{border-radius:18px}}
+
+main{max-width:900px;padding-top:clamp(26px,6vw,64px)}
+header>div{max-width:900px;min-height:62px}
+#launchTitle{font-size:clamp(27px,5vw,43px);margin-bottom:20px}
+.world{display:flex;flex-direction:row;align-items:center;justify-content:space-between;min-height:78px;text-decoration:none;color:var(--text);border-top:1px solid var(--line);border-left:4px solid var(--accent);border-radius:16px}
+.world:hover{background:#252d50}
+.world-heading{display:flex;align-items:center;gap:9px;min-width:0}
+.launch-arrow{color:var(--accent)}
+.dashboard-tools{margin-top:23px;border-top:1px solid var(--line)}
+.dashboard-tools summary{cursor:pointer;min-height:48px;padding:12px 0;color:var(--muted);font-weight:700}
+.tools-content>.xp{display:inline-block;margin:0 0 10px}
+.hero{display:block;padding:20px}
+.hero h1{font-size:clamp(23px,4vw,32px)}
+#skills{padding-left:20px;color:var(--muted)}
+footer{font-size:.8rem}
+@media(max-width:740px){.worlds{gap:9px}.world{min-height:63px;padding:10px 13px}}
+.date-picker{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.date-picker input{width:auto}.activity-group{padding:10px 0;border-top:1px solid var(--line)}.activity-group ul{margin:5px 0;padding-left:22px}</style>
+</head>
+<body>
+<header><div><span class="brand"><b aria-hidden="true">✦</b> Mission Control</span></div></header>
+<main>
+<section aria-labelledby="launchTitle"><h1 id="launchTitle">What shall we learn, Hamdaan?</h1><div class="worlds" id="worlds"></div></section>
+<details class="dashboard-tools">
+<summary>Parent view · Learning activity</summary>
+<section class="panel stack" aria-labelledby="reportTitle">
+<h2 id="reportTitle">What Hamdaan worked on</h2>
+<label class="date-picker">Choose a day <input id="reportDay" type="date"></label>
+<div id="report" aria-live="polite"></div>
+<p class="muted" id="reportNote">This shows recorded activities and results from this browser. A completed lesson shows practice. Quiz and recall results give you something to ask him about.</p>
+</section>
+</details>
+</main>
+<script>
+"use strict";
+const subjects = [
+  {id:"islamic", name:"Islamic Studies", icon:"📖", color:"var(--mint)", url:"https://gemvera1.github.io/Islamic-Studies/"},
+  {id:"urdu", name:"Urdu", icon:"🌱", color:"var(--pink)", url:"https://gemvera1.github.io/Urdu/"},
+  {id:"science", name:"WonderLab", icon:"🔬", color:"var(--yellow)", url:"https://gemvera1.github.io/wonderlab/"}
+];
+const get = id => document.getElementById(id);
+function element(tag, text, style) {
+  const node = document.createElement(tag);
+  node.textContent = text || "";
+  if (style) node.className = style;
+  return node;
+}
+for (const subject of subjects) {
+  const link = element("a", "", "world");
+  link.href = subject.url;
+  link.style.setProperty("--accent", subject.color);
+  const heading = element("span", "", "world-heading");
+  const icon = element("span", subject.icon, "icon");
+  icon.setAttribute("aria-hidden", "true");
+  heading.append(icon, element("strong", subject.name));
+  const arrow = element("span", "›", "launch-arrow");
+  arrow.setAttribute("aria-hidden", "true");
+  link.append(heading, arrow);
+  get("worlds").append(link);
+}
+const today = new Date();
+const date = get("reportDay");
+date.value = date.max = [today.getFullYear(),today.getMonth()+1,today.getDate()]
+  .map(part => String(part).padStart(2,"0")).join("-");
+function renderReport() {
+  const report = get("report");
+  report.replaceChildren();
+  if (location.origin !== "https://gemvera1.github.io") {
+    report.append(element("p", "Open the hosted dashboard on Hamdaan’s learning device to view its saved activity."));
+    return;
+  }
+  if (!date.value) return;
+  try {
+    for (const subject of subjects) {
+      const events = Object.values(JSON.parse(localStorage.getItem("mission-control.activity." + subject.id + "." + date.value) || "{}"));
+      const group = element("section", "", "activity-group");
+      group.append(element("h3", subject.name));
+      if (!events.length) group.append(element("p", "No activity recorded for this day.", "muted"));
+      else {
+        const list = element("ul");
+        for (const event of events.sort((a,b) => b.at - a.at)) {
+          const row = element("li");
+          const topic = element("bdi", event.topic);
+          row.append(topic, document.createTextNode(" · " + event.result));
+          list.append(row);
+        }
+        group.append(list);
+      }
+      report.append(group);
+    }
+  } catch {
+    report.replaceChildren(element("p", "Activity storage is unavailable in this browser."));
+  }
+}
+date.addEventListener("change", renderReport);
+window.addEventListener("storage", renderReport);
+window.addEventListener("pageshow", renderReport);
+window.addEventListener("focus", renderReport);
+renderReport();
+</script>
+</body>
+</html>
+
