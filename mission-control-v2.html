@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f7ed">
+<title>Hamdaan’s Mission Control</title>
+<style>:root{color-scheme:light;--page:#f7f7ed;--card:#fffef7;--ink:#19382d;--muted:#4d675a;--line:#d8e2d4;--accent:#226347;--soft:#e5efe2;--font:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:var(--page);color:var(--ink);font:16px/1.5 var(--font)}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,6vw,59px);line-height:1.03;letter-spacing:-.055em}
+h2{font-size:24px;letter-spacing:-.025em}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.header-inner{max-width:1070px;margin:auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 16px;padding:9px 20px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:850;letter-spacing:-.02em}
+.brand span{display:grid;place-items:center;width:32px;height:32px;background:var(--accent);color:white;border-radius:9px;font-size:16px}
+nav{display:flex;flex-wrap:wrap;gap:3px}
+button,.button{font:inherit;font-weight:750;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:11px;text-decoration:none}
+button:hover,.button:hover{background:var(--soft)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b87915;outline-offset:3px}
+nav button{background:transparent;border-color:transparent;font-size:.9rem;padding-inline:10px}
+nav button[aria-current="page"]{background:var(--soft);color:var(--accent)}
+main{max-width:1000px;margin:auto;padding:clamp(28px,6vw,76px) 20px 28px}
+#status{font-size:.88rem;color:var(--muted)}
+#status:not(:empty){margin-bottom:12px}
+.hero{background:#e7eee1;border:1px solid var(--line);border-radius:24px;padding:clamp(22px,6vw,52px);display:grid;gap:12px}
+.hero p,.muted{color:var(--muted)}
+.worlds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.world{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:82px;padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink);font:inherit;text-decoration:none;cursor:pointer;text-align:left}
+.world:hover{background:#edf3e9;border-color:#9dbab0}
+.world-heading{display:flex;align-items:center;gap:9px}
+.icon{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:12px;background:var(--soft);font-size:22px}
+.launch-arrow{font-size:23px;color:var(--accent)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+#login{max-width:430px;margin:auto;display:grid;gap:13px}
+#login h1{font-size:34px}
+#login label,.date-picker{display:grid;gap:5px;font-weight:700}
+input{border:1px solid #839c8f;border-radius:9px;background:white;color:var(--ink);font:inherit;min-height:44px;padding:8px}
+#parent-report{margin-top:16px}
+#parent-report .muted{margin-top:10px}
+.activity-group{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.activity-group ul{margin:5px 0;padding-left:22px}
+.setup-note{margin:15px 0;color:var(--muted);font-size:.9rem}
+#continue{justify-self:start}
+body:has(#lesson:not([hidden])) main{max-width:none;padding:0}
+body:has(#lesson:not([hidden])) #status:not(:empty){margin:0;padding:4px 20px;background:var(--soft)}
+#subject-frame{display:block;width:100%;height:calc(100dvh - var(--lesson-offset,64px));min-height:220px;border:0;background:var(--page)}
+@media(max-width:700px){.worlds{grid-template-columns:1fr;gap:8px}.world{min-height:62px}.header-inner{padding-inline:12px}main{padding-inline:14px}nav button{padding-inline:7px}}
+</style>
+</head>
+<body>
+<header id="top-bar">
+  <div class="header-inner">
+    <a id="brand" class="brand" href="./"><span aria-hidden="true">✦</span> Mission Control</a>
+    <nav id="subject-nav" aria-label="Learning areas" hidden>
+      <button id="home" type="button">Home</button>
+    </nav>
+    <button id="logout" type="button" hidden>Sign out</button>
+  </div>
+</header>
+<main>
+<p id="status" class="muted" role="status"></p>
+<section id="setup">
+  <div class="hero"><h1>What shall we learn, Hamdaan?</h1><p>Choose a subject to get started.</p></div>
+  <div class="worlds" aria-label="Current learning sites">
+    <a class="world" href="https://gemvera1.github.io/Islamic-Studies/"><span class="world-heading"><span class="icon" aria-hidden="true">📖</span><strong>Islamic Studies</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
+    <a class="world" href="https://gemvera1.github.io/Urdu/"><span class="world-heading"><span class="icon" aria-hidden="true">🌱</span><strong>Urdu</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
+    <a class="world" href="https://gemvera1.github.io/wonderlab/"><span class="world-heading"><span class="icon" aria-hidden="true">🔬</span><strong>WonderLab</strong></span><span class="launch-arrow" aria-hidden="true">›</span></a>
+  </div>
+</section>
+<form id="login" class="panel" hidden>
+  <h1>Sign in</h1>
+  <label>Email<input name="email" type="email" autocomplete="username" required></label>
+  <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+  <button type="submit">Sign in</button>
+</form>
+<section id="dashboard" hidden>
+  <div class="hero">
+    <h1 id="launchTitle">What shall we learn, Hamdaan?</h1>
+    <p id="learner-prompt">Choose a subject to get started.</p>
+    <button id="continue" type="button" hidden>Continue learning →</button>
+  </div>
+  <div class="worlds" id="worlds"></div>
+  <section class="panel" id="parent-report" hidden>
+    <label class="date-picker">Choose a day <input id="reportDay" type="date"></label>
+    <div id="report" aria-live="polite"></div>
+    <p class="muted">Completed activities show what he practised. Quiz and recall results show what he demonstrated in the app.</p>
+  </section>
+</section>
+<section id="lesson" hidden>
+  <iframe id="subject-frame" title="Learning area" allow="autoplay; fullscreen"></iframe>
+</section>
+</main>
+<script>
+function bindNavigation(subjects, onOpen, onHome) {
+  const nav = document.getElementById("subject-nav");
+  const bar = document.getElementById("top-bar");
+  const home = document.getElementById("home");
+  const brand = document.getElementById("brand");
+  const frame = document.getElementById("subject-frame");
+  const status = document.getElementById("status");
+  const links = subjects.map(subject => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = subject.name;
+    button.onclick = () => onOpen(subject);
+    nav.append(button);
+    return [subject.id,button];
+  });
+  home.onclick = onHome;
+  brand.onclick = event => {
+    if (nav.hidden) return;
+    event.preventDefault();
+    onHome();
+  };
+  function fitLesson() {
+    document.documentElement.style.setProperty("--lesson-offset",
+      Math.ceil(bar.getBoundingClientRect().height + status.getBoundingClientRect().height) + "px");
+  }
+  const observer = new ResizeObserver(fitLesson);
+  observer.observe(bar);
+  observer.observe(status);
+  return {
+    show(active) {
+      nav.hidden = !active;
+      for (const [id,button] of links) {
+        if (id === active) button.setAttribute("aria-current","page");
+        else button.removeAttribute("aria-current");
+      }
+      fitLesson();
+      if (active) frame.focus();
+    }
+  };
+}
+
+
+
+function startPreview(subjects) {
+  const get = id => document.getElementById(id);
+  const frame = get("subject-frame");
+  const title = get("launchTitle");
+  const status = get("status");
+  const report = get("parent-report");
+  let active;
+  const navigation = bindNavigation(subjects,open,home);
+  const save = id => localStorage.setItem("mission.preview.last",id);
+  frame.addEventListener("load",() => {
+    if (!active || !frame.contentDocument?.head) return;
+    const doc = frame.contentDocument;
+    const style = doc.createElement("style");
+    style.textContent = "html,html[data-theme]{\n  color-scheme:light;\n  --page:#f7f7ed!important;--card:#fffef7!important;--soft:#e5efe2!important;\n  --soft2:#dce9dd!important;--soft3:#d0e0d3!important;--line:#d8e2d4!important;\n  --ink:#19382d!important;--ink2:#345648!important;--ink3:#4d675a!important;\n  --acc:#226347!important;--acc2:#1e563f!important;--accsoft:#e5efe2!important\n}\nhtml body{background:#f7f7ed!important;background-image:none!important;color:#19382d;font-family:system-ui,-apple-system,\"Segoe UI\",sans-serif}\nhtml body>header{background:#fffef7!important;border-color:#d8e2d4!important;box-shadow:none!important}\nhtml body h1,html body h2,html body h3,html body .kid-title,html body .font-display{font-family:system-ui,-apple-system,\"Segoe UI\",sans-serif;letter-spacing:-.025em}\nhtml body [dir=\"rtl\"],html body .urdu-text{letter-spacing:normal}\nhtml body .urdu-text{font-family:\"Noto Nastaliq Urdu\",serif}\nhtml body .hero-gradient{background:#226347}\nhtml body #themeBtn{display:none!important}\nhtml body :focus-visible{outline:3px solid #b87915;outline-offset:2px}\r\n/* Mission Control already identifies the active subject in its navigation. */\nhtml body>header #brand,\nhtml body>header #brandHomeBtn,\nhtml body>header .subject-brand{display:none!important}\nhtml body>header .stats-bar{margin-inline-start:auto}\r\n";
+    doc.head.append(style);
+    const name = doc.querySelector('header button[onclick*="switchTab"]');
+    if (name) name.classList.add("subject-brand");
+  });
+  window.missionShell = {
+    canOpen: id => active?.id === id,
+    save(id, _state, route) {
+      if (id === active?.id) localStorage.setItem("mission.preview.route." + id,route);
+    },
+    route(id, route) {
+      if (id === active?.id) localStorage.setItem("mission.preview.route." + id,route);
+    }
+  };
+  function open(subject) {
+    if (active?.id === subject.id) return;
+    active = subject;
+    save(subject.id);
+    const route = localStorage.getItem("mission.preview.route." + subject.id) || "";
+    frame.title = subject.name;
+    frame.src = subject.url + (route.startsWith("#") ? route : "");
+    get("dashboard").hidden = true;
+    get("lesson").hidden = false;
+    report.hidden = true;
+    status.textContent = "";
+    navigation.show(subject.id);
+  }
+  function home() {
+    active = undefined;
+    frame.removeAttribute("src");
+    get("lesson").hidden = true;
+    get("dashboard").hidden = false;
+    report.hidden = true;
+    title.textContent = "What shall we learn, Hamdaan?";
+    get("learner-prompt").hidden = false;
+    get("worlds").hidden = false;
+    toggle.textContent = "Parent view";
+    const last = subjects.find(subject => subject.id === localStorage.getItem("mission.preview.last"));
+    get("continue").hidden = !last;
+    if (last) get("continue").onclick = () => open(last);
+    status.textContent = "Progress shown for this browser";
+    navigation.show();
+  }
+  function showReport() {
+    title.textContent = "Hamdaan’s learning activity";
+    get("learner-prompt").hidden = true;
+    get("continue").hidden = true;
+    get("worlds").hidden = true;
+    report.hidden = false;
+    toggle.textContent = "Learning home";
+    renderReport();
+  }
+  function renderReport() {
+    const results = get("report");
+    results.replaceChildren();
+    for (const subject of subjects) {
+      const section = document.createElement("section");
+      section.className = "activity-group";
+      const heading = document.createElement("h3");
+      heading.textContent = subject.name;
+      section.append(heading);
+      const events = Object.values(JSON.parse(localStorage.getItem(
+        "mission-control.activity." + subject.id + "." + get("reportDay").value
+      ) || "{}"));
+      const list = document.createElement(events.length ? "ul" : "p");
+      if (!events.length) list.textContent = "No activity saved for this day.";
+      for (const event of events.sort((a,b) => b.at-a.at)) {
+        const row = document.createElement("li");
+        row.textContent = event.topic + " · " + event.result;
+        list.append(row);
+      }
+      section.append(list);
+      results.append(section);
+    }
+  }
+  for (const [index,subject] of subjects.entries()) {
+    const link = get("setup").querySelectorAll("a.world")[index].cloneNode(true);
+    link.href = subject.url;
+    link.onclick = event => {event.preventDefault();open(subject);};
+    get("worlds").append(link);
+  }
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.onclick = () => report.hidden ? showReport() : home();
+  get("top-bar").querySelector(".header-inner").append(toggle);
+  const observer = new MutationObserver(() => {toggle.hidden = !get("lesson").hidden;});
+  observer.observe(get("lesson"),{attributes:true,attributeFilter:["hidden"]});
+  get("reportDay").onchange = renderReport;
+  get("setup").hidden = true;
+  home();
+}
+
+const now = new Date();
+const date = document.getElementById("reportDay");
+date.value = date.max = [now.getFullYear(),now.getMonth()+1,now.getDate()]
+  .map(part => String(part).padStart(2,"0")).join("-");
+startPreview([
+  {id:"islamic",name:"Islamic Studies",url:"https://gemvera1.github.io/Islamic-Studies/"},
+  {id:"urdu",name:"Urdu",url:"https://gemvera1.github.io/Urdu/"},
+  {id:"science",name:"WonderLab",url:"https://gemvera1.github.io/wonderlab/"}
+]);
+</script>
+</body>
+</html>
+
