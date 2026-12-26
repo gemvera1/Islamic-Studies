@@ -71,6 +71,7 @@ input{background:var(--field,var(--card));color:var(--ink);border-color:var(--li
         <option value="cream">Cream</option>
         <option value="mint">Mint</option>
         <option value="dusk">Dusk</option>
+        <option value="forest">Forest</option>
         <option value="midnight">Midnight</option>
       </select>
     </label>
@@ -157,6 +158,7 @@ const presets = {
   cream:    {page:"#f6efe0",card:"#fffaf0",soft:"#f1e7d0",raised:"#e8dabb",line:"#dccfae",ink:"#3b2f1e",muted:"#5a4a33",accent:"#0a6b50",wash:"#dcefdc",fill:"#0a6b50"},
   mint:     {page:"#e4f2ea",card:"#f5fbf7",soft:"#dcece2",raised:"#cce2d4",line:"#b6d3c2",ink:"#17382a",muted:"#35574a",accent:"#0b6e53",wash:"#cdeedd",fill:"#0b6e53"},
   dusk:     {page:"#1c2438",card:"#263150",soft:"#2f3a5c",raised:"#39466c",line:"#47547d",ink:"#eef1fb",muted:"#c8cfe8",accent:"#5be0ba",wash:"#1f4a4f",fill:"#12664f",dark:true},
+  forest:   {page:"#0f1f18",card:"#162a21",soft:"#1e382c",raised:"#274636",line:"#33543f",ink:"#e6f4ec",muted:"#b6d3c3",accent:"#7ee6a8",wash:"#1c4a33",fill:"#166345",dark:true},
   midnight: {page:"#0a0d14",card:"#141925",soft:"#1b2130",raised:"#252c3f",line:"#303851",ink:"#e8ecf5",muted:"#bcc4d8",accent:"#5ad8b4",wash:"#123a35",fill:"#12664f",dark:true}
 };
 const subjectStyles = `
@@ -285,6 +287,7 @@ function bindTheme(frame) {
 
 
 
+
 function startPreview(subjects) {
   const get = id => document.getElementById(id);
   const frame = get("subject-frame");
@@ -396,4 +399,5 @@ startPreview([
 </script>
 </body>
 </html>
+
 
